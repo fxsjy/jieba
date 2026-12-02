@@ -45,6 +45,8 @@ re_han_default = re.compile("([\u4E00-\u9FD5a-zA-Z0-9+#&\._%\-]+)", re.U)
 
 re_skip_default = re.compile("(\r\n|\s)", re.U)
 
+re_userdict_han = re.compile(r'^[\u4E00-\u9FD5a-zA-Z0-9+#&\._]+$', re.U)
+
 
 def setLogLevel(log_level):
     default_logger.setLevel(log_level)
@@ -64,6 +66,8 @@ class Tokenizer(object):
         self.initialized = False
         self.tmp_dir = None
         self.cache_file = None
+        self._non_han_words = set()
+        self._non_han_re = None
 
     def __repr__(self):
         return '<Tokenizer dictionary=%r>' % self.dictionary
@@ -160,6 +164,8 @@ class Tokenizer(object):
                 except KeyError:
                     pass
 
+            self._non_han_words.clear()
+            self._non_han_re = None
             self.initialized = True
             default_logger.debug(
                 "Loading model cost %.3f seconds." % (time.time() - t1))
@@ -286,6 +292,45 @@ class Tokenizer(object):
                 for elem in buf:
                     yield elem
 
+    def _get_non_han_re(self):
+        if not self._non_han_words:
+            return None
+        if self._non_han_re is None:
+            escaped = [re.escape(w) for w in sorted(
+                self._non_han_words, key=len, reverse=True)]
+            self._non_han_re = re.compile('|'.join(escaped), re.U)
+        return self._non_han_re
+
+    def _iter_blocks(self, sentence, re_han=re_han_default):
+        non_han_re = self._get_non_han_re()
+        if non_han_re is not None:
+            non_han_spans = [
+                (m.start(), m.end()) for m in non_han_re.finditer(sentence)
+            ]
+            if non_han_spans:
+                spans = [(m.start(), m.end()) for m in re_han.finditer(sentence)]
+                merged = []
+                for start, end in sorted(spans + non_han_spans):
+                    if merged and start <= merged[-1][1]:
+                        if end > merged[-1][1]:
+                            merged[-1] = (merged[-1][0], end)
+                    else:
+                        merged.append((start, end))
+                pos = 0
+                for start, end in merged:
+                    if pos < start:
+                        yield sentence[pos:start], False
+                    yield sentence[start:end], True
+                    pos = end
+                if pos < len(sentence):
+                    yield sentence[pos:], False
+                return
+        blocks = re_han.split(sentence)
+        for blk in blocks:
+            if not blk:
+                continue
+            yield blk, bool(re_han.match(blk))
+
     def cut(self, sentence, cut_all=False, HMM=True, use_paddle=False):
         """
         The main function that segments an entire sentence that contains
@@ -317,11 +362,8 @@ class Tokenizer(object):
             cut_block = self.__cut_DAG
         else:
             cut_block = self.__cut_DAG_NO_HMM
-        blocks = re_han.split(sentence)
-        for blk in blocks:
-            if not blk:
-                continue
-            if re_han.match(blk):
+        for blk, is_han in self._iter_blocks(sentence, re_han):
+            if is_han:
                 for word in cut_block(blk):
                     yield word
             else:
@@ -429,6 +471,14 @@ class Tokenizer(object):
         self.total += freq
         if tag:
             self.user_word_tag_tab[word] = tag
+        if word and not re_userdict_han.match(word):
+            if freq > 0:
+                if word not in self._non_han_words:
+                    self._non_han_words.add(word)
+                    self._non_han_re = None
+            elif word in self._non_han_words:
+                self._non_han_words.remove(word)
+                self._non_han_re = None
         for ch in xrange(len(word)):
             wfrag = word[:ch + 1]
             if wfrag not in self.FREQ:
@@ -513,6 +563,8 @@ class Tokenizer(object):
                 raise Exception("jieba: file does not exist: " + abs_path)
             self.dictionary = abs_path
             self.initialized = False
+            self._non_han_words.clear()
+            self._non_han_re = None
 
 
 # default Tokenizer instance

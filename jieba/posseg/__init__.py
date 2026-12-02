@@ -215,14 +215,12 @@ class POSTokenizer(object):
     def __cut_internal(self, sentence, HMM=True):
         self.makesure_userdict_loaded()
         sentence = strdecode(sentence)
-        blocks = re_han_internal.split(sentence)
         if HMM:
             cut_blk = self.__cut_DAG
         else:
             cut_blk = self.__cut_DAG_NO_HMM
-
-        for blk in blocks:
-            if re_han_internal.match(blk):
+        for blk, is_han in self.tokenizer._iter_blocks(sentence, re_han_internal):
+            if is_han:
                 for word in cut_blk(blk):
                     yield word
             else:

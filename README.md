@@ -116,7 +116,9 @@ print(", ".join(seg_list))
 ### 调整词典
 
 * 使用 `add_word(word, freq=None, tag=None)` 和 `del_word(word)` 可在程序中动态修改词典。
-* 使用 `suggest_freq(segment, tune=True)` 可调节单个词语的词频，使其能（或不能）被分出来。
+* 使用 `suggest_freq(segment, tune=True)` 可调节单个词语的词频，使其能（或不能）被分出来。参数类型决定调整方向：
+  * 传入字符串 `suggest_freq('复合词', True)`：提高该词词频，使其作为整体被切出（合并）。
+  * 传入元组 `suggest_freq(('词1', '词2'), True)`：降低拼接词的词频，使其按给定片段切分（拆分）。
 
 * 注意：自动计算的词频在使用 HMM 新词发现功能时可能无效。
 
@@ -594,7 +596,9 @@ Output:
 ### Modify dictionary
 
 * Use `add_word(word, freq=None, tag=None)` and `del_word(word)` to modify the dictionary dynamically in programs.
-* Use `suggest_freq(segment, tune=True)` to adjust the frequency of a single word so that it can (or cannot) be segmented.
+* Use `suggest_freq(segment, tune=True)` to adjust the frequency of a single word so that it can (or cannot) be segmented. The argument type determines the direction:
+  * Pass a string `suggest_freq('word', True)` to raise the word's frequency so the compound word stays joined.
+  * Pass a tuple `suggest_freq(('w1', 'w2'), True)` to lower the combined word's frequency so it is split into those segments.
 
 * Note that HMM may affect the final result.
 

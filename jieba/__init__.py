@@ -172,7 +172,7 @@ class Tokenizer(object):
     def calc(self, sentence, DAG, route):
         N = len(sentence)
         route[N] = (0, 0)
-        logtotal = log(self.total)
+        logtotal = log(max(self.total, 1))
         for idx in xrange(N - 1, -1, -1):
             route[idx] = max((log(self.FREQ.get(sentence[idx:x + 1]) or 1) -
                               logtotal + route[x + 1][0], x) for x in DAG[idx])
@@ -456,7 +456,7 @@ class Tokenizer(object):
         set HMM=False.
         """
         self.check_initialized()
-        ftotal = float(self.total)
+        ftotal = float(max(self.total, 1))
         freq = 1
         if isinstance(segment, string_types):
             word = segment

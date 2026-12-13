@@ -95,19 +95,22 @@ class POSTokenizer(object):
         self.load_word_tag(self.tokenizer.get_dict_file())
 
     def load_word_tag(self, f):
-        self.word_tag_tab = {}
+        word_tag_tab = {}
         f_name = resolve_filename(f)
-        for lineno, line in enumerate(f, 1):
-            try:
-                line = line.strip().decode("utf-8")
-                if not line:
-                    continue
-                word, _, tag = line.split(" ")
-                self.word_tag_tab[word] = tag
-            except Exception:
-                raise ValueError(
-                    'invalid POS dictionary entry in %s at Line %s: %s' % (f_name, lineno, line))
-        f.close()
+        try:
+            for lineno, line in enumerate(f, 1):
+                try:
+                    line = line.strip().decode("utf-8")
+                    if not line:
+                        continue
+                    word, _, tag = line.split(" ")
+                    word_tag_tab[word] = tag
+                except Exception:
+                    raise ValueError(
+                        'invalid POS dictionary entry in %s at Line %s: %s' % (f_name, lineno, line))
+        finally:
+            f.close()
+        self.word_tag_tab = word_tag_tab
 
     def makesure_userdict_loaded(self):
         if self.tokenizer.user_word_tag_tab:

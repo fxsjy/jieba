@@ -563,7 +563,7 @@ Output:
 
 ### Load dictionary
 
-* Developers can specify their own custom dictionary to be included in the jieba default dictionary. Jieba is able to identify new words, but you can add your own new words can ensure a higher accuracy.
+* Developers can specify their own custom dictionary to be included in the jieba default dictionary. Jieba is able to identify new words, but adding your own words can ensure higher accuracy.
 * Usage： `jieba.load_userdict(file_name)` # file_name is a file-like object or the path of the custom dictionary
 * The dictionary format is the same as that of `dict.txt`: one word per line; each line is divided into three parts separated by a space: word, word frequency, POS tag. If `file_name` is a path or a file opened in binary mode, the dictionary must be UTF-8 encoded.
 * The word frequency and POS tag can be omitted respectively. The word frequency will be filled with a suitable value if omitted.

@@ -43,7 +43,7 @@ re_eng = re.compile('[a-zA-Z0-9]', re.U)
 # Adding "-" symbol in re_han_default
 re_han_default = re.compile(r"([\u4E00-\u9FD5a-zA-Z0-9+#&\._%\-]+)", re.U)
 
-re_skip_default = re.compile("(\r\n|\s)", re.U)
+re_skip_default = re.compile(r"(\r\n|\s)", re.U)
 
 
 def setLogLevel(log_level):

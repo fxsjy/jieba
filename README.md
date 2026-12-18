@@ -117,6 +117,7 @@ print(", ".join(seg_list))
 
 * 使用 `add_word(word, freq=None, tag=None)` 和 `del_word(word)` 可在程序中动态修改词典。
 * 使用 `suggest_freq(segment, tune=True)` 可调节单个词语的词频，使其能（或不能）被分出来。
+* 传入字符串（如 `'复合词'`）会提高整词词频，使其尽量整体切分；传入元组（如 `('词1', '词2')`）会调整拼接词的词频，使其尽量按元组拆分。
 
 * 注意：自动计算的词频在使用 HMM 新词发现功能时可能无效。
 

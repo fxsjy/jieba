@@ -37,11 +37,8 @@ re_userdict = re.compile('^(.+?)( [0-9]+)?( [a-z]+)?$', re.U)
 
 re_eng = re.compile('[a-zA-Z0-9]', re.U)
 
-# \u4E00-\u9FD5a-zA-Z0-9+#&\._ : All non-space characters. Will be handled with re_han
-# \r\n|\s : whitespace characters. Will not be handled.
-# re_han_default = re.compile("([\u4E00-\u9FD5a-zA-Z0-9+#&\._%]+)", re.U)
-# Adding "-" symbol in re_han_default
-re_han_default = re.compile("([\u4E00-\u9FD5a-zA-Z0-9+#&\._%\-]+)", re.U)
+# Include CJK Unified Ideographs Extension A in dictionary matches.
+re_han_default = re.compile("([\u3400-\u4DBF\u4E00-\u9FD5a-zA-Z0-9+#&._%-]+)", re.U)
 
 re_skip_default = re.compile("(\r\n|\s)", re.U)
 

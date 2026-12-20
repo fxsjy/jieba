@@ -106,6 +106,16 @@ class JiebaTestCase(unittest.TestCase):
     def tearDown(self):
         pass
 
+    def testExtensionAUserWord(self):
+        import jieba.posseg as pseg
+        tokenizer = jieba.Tokenizer()
+        tagger = pseg.POSTokenizer(tokenizer)
+        word = "大黄䓬虫"
+        tokenizer.add_word(word, freq=1000, tag="rr")
+        for hmm in (True, False):
+            self.assertEqual(tokenizer.lcut(word, HMM=hmm), [word])
+            self.assertEqual(tagger.lcut(word, HMM=hmm), [pseg.pair(word, "rr")])
+
     def testDefaultCut(self):
         for content in test_contents:
             result = jieba.cut(content)

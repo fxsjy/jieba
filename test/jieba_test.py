@@ -106,6 +106,14 @@ class JiebaTestCase(unittest.TestCase):
     def tearDown(self):
         pass
 
+    def testShuhu(self):
+        for hmm in (True, False):
+            self.assertEqual(jieba.lcut("术忽", HMM=hmm), ["术忽"])
+            self.assertEqual(jieba.lcut("元代称犹太人为术忽。", HMM=hmm),
+                             ["元代", "称", "犹太人", "为", "术忽", "。"])
+            self.assertEqual(jieba.lcut("手术忽然中断。", HMM=hmm),
+                             ["手术", "忽然", "中断", "。"])
+
     def testDefaultCut(self):
         for content in test_contents:
             result = jieba.cut(content)

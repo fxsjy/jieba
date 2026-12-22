@@ -71,7 +71,6 @@ class Tokenizer(object):
     @staticmethod
     def gen_pfdict(f):
         lfreq = {}
-        ltotal = 0
         f_name = resolve_filename(f)
         for lineno, line in enumerate(f, 1):
             try:
@@ -79,7 +78,6 @@ class Tokenizer(object):
                 word, freq = line.split(' ')[:2]
                 freq = int(freq)
                 lfreq[word] = freq
-                ltotal += freq
                 for ch in xrange(len(word)):
                     wfrag = word[:ch + 1]
                     if wfrag not in lfreq:
@@ -88,7 +86,7 @@ class Tokenizer(object):
                 raise ValueError(
                     'invalid dictionary entry in %s at Line %s: %s' % (f_name, lineno, line))
         f.close()
-        return lfreq, ltotal
+        return lfreq, sum(itervalues(lfreq))
 
     def initialize(self, dictionary=None):
         if dictionary:
@@ -133,7 +131,9 @@ class Tokenizer(object):
                     "Loading model from cache %s" % cache_file)
                 try:
                     with open(cache_file, 'rb') as cf:
-                        self.FREQ, self.total = marshal.load(cf)
+                        self.FREQ, _ = marshal.load(cf)
+                    # Older caches counted duplicate dictionary entries more than once.
+                    self.total = sum(itervalues(self.FREQ))
                     load_from_cache_fail = False
                 except Exception:
                     load_from_cache_fail = True

@@ -1,6 +1,10 @@
 #-*-coding: utf-8 -*-
 from __future__ import unicode_literals, print_function
+import io
+import marshal
+import os
 import sys
+import tempfile
 sys.path.append("../")
 import unittest
 import types
@@ -105,6 +109,23 @@ class JiebaTestCase(unittest.TestCase):
 
     def tearDown(self):
         pass
+
+    def testDuplicateDictionaryEntries(self):
+        data = io.BytesIO(b"abc 3 n\nabc 3 n\nab 2 n\nab 5 n\n")
+        freqs, total = jieba.Tokenizer.gen_pfdict(data)
+        self.assertEqual(freqs, {"a": 0, "ab": 5, "abc": 3})
+        self.assertEqual(total, 8)
+
+    def testCachedDictionaryWithDuplicateFrequencies(self):
+        tokenizer = jieba.Tokenizer()
+        with tempfile.NamedTemporaryFile(delete=False) as cache:
+            marshal.dump(({"a": 0, "ab": 5, "abc": 3}, 13), cache)
+        try:
+            tokenizer.cache_file = cache.name
+            tokenizer.initialize()
+            self.assertEqual(tokenizer.total, 8)
+        finally:
+            os.unlink(cache.name)
 
     def testDefaultCut(self):
         for content in test_contents:

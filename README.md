@@ -116,7 +116,10 @@ print(", ".join(seg_list))
 ### 调整词典
 
 * 使用 `add_word(word, freq=None, tag=None)` 和 `del_word(word)` 可在程序中动态修改词典。
-* 使用 `suggest_freq(segment, tune=True)` 可调节单个词语的词频，使其能（或不能）被分出来。
+* 使用 `suggest_freq(segment, tune=True)` 可调节词频，使其能（或不能）被分出来。`segment` 传字符串和传元组的方向相反，注意区分：
+  * `segment` 为字符串（如 `suggest_freq('台中', True)`）：把整个字符串当作一个词，提高该词的词频，使其被整体切出来（用于合并）。
+  * `segment` 为元组或列表（如 `suggest_freq(('中', '将'), True)`）：把元组当作“期望的切分结果”，降低拼起来那个词的词频，使其被切开（用于拆分）。
+  * 只有 `tune=True` 才会修改词典；默认 `tune=False` 只返回建议词频，不影响分词结果。
 
 * 注意：自动计算的词频在使用 HMM 新词发现功能时可能无效。
 

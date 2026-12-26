@@ -172,7 +172,8 @@ class Tokenizer(object):
     def calc(self, sentence, DAG, route):
         N = len(sentence)
         route[N] = (0, 0)
-        logtotal = log(self.total)
+        # Deleting the last word leaves only the single-character fallback.
+        logtotal = log(self.total or 1)
         for idx in xrange(N - 1, -1, -1):
             route[idx] = max((log(self.FREQ.get(sentence[idx:x + 1]) or 1) -
                               logtotal + route[x + 1][0], x) for x in DAG[idx])
@@ -425,8 +426,9 @@ class Tokenizer(object):
         self.check_initialized()
         word = strdecode(word)
         freq = int(freq) if freq is not None else self.suggest_freq(word, False)
+        old_freq = self.FREQ.get(word, 0)
         self.FREQ[word] = freq
-        self.total += freq
+        self.total += freq - old_freq
         if tag:
             self.user_word_tag_tab[word] = tag
         for ch in xrange(len(word)):
@@ -456,7 +458,7 @@ class Tokenizer(object):
         set HMM=False.
         """
         self.check_initialized()
-        ftotal = float(self.total)
+        ftotal = float(self.total or 1)
         freq = 1
         if isinstance(segment, string_types):
             word = segment

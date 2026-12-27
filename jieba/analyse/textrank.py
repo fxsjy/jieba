@@ -69,6 +69,7 @@ class TextRank(KeywordExtractor):
     def textrank(self, sentence, topK=20, withWeight=False, allowPOS=('ns', 'n', 'vn', 'v'), withFlag=False):
         """
         Extract keywords from sentence using TextRank algorithm.
+        A single eligible keyword receives a normalized weight of 1.0.
         Parameter:
             - topK: return how many top keywords. `None` for all possible words.
             - withWeight: if True, return a list of (word, weight);
@@ -96,7 +97,13 @@ class TextRank(KeywordExtractor):
 
         for terms, w in cm.items():
             g.addEdge(terms[0], terms[1], w)
-        nodes_rank = g.rank()
+        if cm:
+            nodes_rank = g.rank()
+        else:
+            # A lone keyword has no co-occurrence edge to put it in the graph.
+            candidates = {wp if withFlag else wp.word
+                          for wp in words if self.pairfilter(wp)}
+            nodes_rank = {candidates.pop(): 1.0} if len(candidates) == 1 else {}
         if withWeight:
             tags = sorted(nodes_rank.items(), key=itemgetter(1), reverse=True)
         else:

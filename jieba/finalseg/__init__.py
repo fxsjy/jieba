@@ -35,25 +35,29 @@ else:
 
 
 def viterbi(obs, states, start_p, trans_p, emit_p):
-    V = [{}]  # tabular
-    path = {}
-    for y in states:  # init
-        V[0][y] = start_p[y] + emit_p[y].get(obs[0], MIN_FLOAT)
-        path[y] = [y]
+    scores = {}
+    predecessors = []
+    for y in states:
+        scores[y] = start_p[y] + emit_p[y].get(obs[0], MIN_FLOAT)
+
     for t in xrange(1, len(obs)):
-        V.append({})
-        newpath = {}
+        next_scores = {}
+        previous = {}
         for y in states:
             em_p = emit_p[y].get(obs[t], MIN_FLOAT)
-            (prob, state) = max(
-                [(V[t - 1][y0] + trans_p[y0].get(y, MIN_FLOAT) + em_p, y0) for y0 in PrevStatus[y]])
-            V[t][y] = prob
-            newpath[y] = path[state] + [y]
-        path = newpath
+            next_scores[y], previous[y] = max(
+                [(scores[y0] + trans_p[y0].get(y, MIN_FLOAT) + em_p, y0) for y0 in PrevStatus[y]])
+        predecessors.append(previous)
+        scores = next_scores
 
-    (prob, state) = max((V[len(obs) - 1][y], y) for y in 'ES')
-
-    return (prob, path[state])
+    # Trace back just the winning path instead of copying each prefix.
+    prob, state = max((scores[y], y) for y in 'ES')
+    path = [state]
+    for previous in reversed(predecessors):
+        state = previous[state]
+        path.append(state)
+    path.reverse()
+    return (prob, path)
 
 
 def __cut(sentence):

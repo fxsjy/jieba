@@ -4,7 +4,8 @@
 from __future__ import absolute_import, unicode_literals
 import sys
 from operator import itemgetter
-from collections import defaultdict
+from collections import defaultdict, deque
+from itertools import islice
 import jieba.posseg
 from .tfidf import KeywordExtractor
 from .._compat import *
@@ -81,18 +82,21 @@ class TextRank(KeywordExtractor):
         self.pos_filt = frozenset(allowPOS)
         g = UndirectWeightedGraph()
         cm = defaultdict(int)
-        words = tuple(self.tokenizer.cut(sentence))
-        for i, wp in enumerate(words):
-            if self.pairfilter(wp):
-                for j in xrange(i + 1, i + self.span):
-                    if j >= len(words):
-                        break
-                    if not self.pairfilter(words[j]):
+        # Rejected tokens still occupy a position in the co-occurrence window.
+        words = (wp if self.pairfilter(wp) else None
+                 for wp in self.tokenizer.cut(sentence))
+        window = deque(islice(words, max(self.span, 1)))
+        while window:
+            wp = window.popleft()
+            if wp is not None:
+                for other in window:
+                    if other is None:
                         continue
                     if allowPOS and withFlag:
-                        cm[(wp, words[j])] += 1
+                        cm[(wp, other)] += 1
                     else:
-                        cm[(wp.word, words[j].word)] += 1
+                        cm[(wp.word, other.word)] += 1
+            window.extend(islice(words, 1))
 
         for terms, w in cm.items():
             g.addEdge(terms[0], terms[1], w)
